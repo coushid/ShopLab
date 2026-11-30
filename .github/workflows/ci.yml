@@ -22,7 +22,19 @@ jobs:
         run: test -f ShopLab.sln
       - name: Restore
         run: dotnet restore ShopLab.sln
+      - name: Format check
+        run: dotnet format ShopLab.sln --verify-no-changes --no-restore
       - name: Build
         run: dotnet build ShopLab.sln -c Release --no-restore
       - name: Test
         run: dotnet test ShopLab.sln -c Release --no-build
+      - name: Publish API
+        run: >
+          dotnet publish src/Shop.Api/Shop.Api.csproj -c Release
+          --no-build -o out/api -p:UseAppHost=false
+      - name: Upload API
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop-api
+          path: out/api/
+          if-no-files-found: error
